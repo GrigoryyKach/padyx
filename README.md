@@ -131,4 +131,4 @@ If Padyx is useful to you, you can support its development: https://donatello.to
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The IBM Plex fonts are under the SIL Open Font License, see `assets/fonts/OFL.txt`.
+MIT, see [LICENSE](LICENSE). The IBM Plex fonts are under the SIL Open Font License, see `assets/fonts/OFL.txt`. Interface icons are from [Lucide](https://lucide.dev) (ISC licence, `assets/fonts/LICENSE-lucide.txt`): `assets/fonts/lucide.ttf` is the official `lucide-static` 1.88.0 font cut down to the glyphs in use (`tools/subset_lucide.py`).

@@ -4,7 +4,7 @@
 
 use crate::theme::{self, Btn, Pal};
 use eframe::egui::{
-    self, epaint::PathStroke, Align2, Color32, CursorIcon, Margin, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui,
+    self, Align2, Color32, CursorIcon, Margin, Painter, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui,
     Vec2, pos2, vec2,
 };
 
@@ -57,95 +57,28 @@ pub fn arc_points(c: Pos2, r: f32, a0: f32, a1: f32, steps: usize) -> Vec<Pos2> 
         .collect()
 }
 
-/// Draws a line icon centred at `c` within a `size` box. Stroke 1.5, never its own colour.
+/// Draws a Lucide icon centred at `c` within a `size` box (see `lucide.rs`). Never its own colour.
 pub fn icon(p: &Painter, ic: Icon, c: Pos2, size: f32, col: Color32) {
-    let s = size / 2.0;
-    let st = Stroke::new(1.5, col);
-    let line = |a: Pos2, b: Pos2| p.line_segment([a, b], st);
-    match ic {
-        Icon::Overview => mark_glyph(p, c, col),
-        Icon::Sticks => {
-            p.circle_stroke(c, s * 0.85, st);
-            p.circle_filled(c + vec2(s * 0.18, -s * 0.12), s * 0.3, col);
-        }
-        Icon::Trigger => {
-            p.add(Shape::line(vec![pos2(c.x - s * 0.6, c.y - s * 0.8), pos2(c.x + s * 0.6, c.y - s * 0.8), pos2(c.x + s * 0.6, c.y + s * 0.1), pos2(c.x, c.y + s * 0.85), pos2(c.x - s * 0.6, c.y + s * 0.1), pos2(c.x - s * 0.6, c.y - s * 0.8)], PathStroke::new(1.5, col)));
-            line(pos2(c.x - s * 0.6, c.y - s * 0.2), pos2(c.x + s * 0.6, c.y - s * 0.2));
-        }
-        Icon::Buttons => {
-            for (dx, dy) in [(0.0, -0.55), (0.55, 0.0), (0.0, 0.55), (-0.55, 0.0)] {
-                p.circle_stroke(c + vec2(s * dx, s * dy), s * 0.28, st);
-            }
-        }
-        Icon::Motion => {
-            p.rect_stroke(Rect::from_center_size(c, vec2(s * 1.5, s * 1.1)), 2.0, st, StrokeKind::Inside);
-            line(c + vec2(-s * 0.35, s * 0.05), c + vec2(s * 0.35, s * 0.05));
-            line(c + vec2(0.0, -s * 0.3), c + vec2(0.0, s * 0.4));
-        }
-        Icon::Light => {
-            line(c + vec2(-s * 0.85, 0.0), c + vec2(s * 0.85, 0.0));
-            p.circle_filled(c + vec2(-s * 0.4, 0.0), s * 0.2, col);
-            p.circle_filled(c + vec2(s * 0.4, 0.0), s * 0.2, col);
-            for dx in [-0.4f32, 0.4] {
-                line(c + vec2(s * dx, -s * 0.35), c + vec2(s * dx, -s * 0.8));
-                line(c + vec2(s * dx, s * 0.35), c + vec2(s * dx, s * 0.8));
-            }
-        }
-        Icon::Emulation => {
-            // Two arrows, one each way: a pad standing in for another.
-            line(c + vec2(-s * 0.85, -s * 0.35), c + vec2(s * 0.85, -s * 0.35));
-            line(c + vec2(s * 0.85, -s * 0.35), c + vec2(s * 0.4, -s * 0.8));
-            line(c + vec2(s * 0.85, -s * 0.35), c + vec2(s * 0.4, s * 0.1));
-            line(c + vec2(s * 0.85, s * 0.55), c + vec2(-s * 0.85, s * 0.55));
-            line(c + vec2(-s * 0.85, s * 0.55), c + vec2(-s * 0.4, s * 0.1));
-            line(c + vec2(-s * 0.85, s * 0.55), c + vec2(-s * 0.4, s * 1.0));
-        }
-        Icon::Remap => {
-            // Two keys with an arrow from one to the other.
-            p.rect_stroke(Rect::from_center_size(c + vec2(-s * 0.6, 0.0), vec2(s * 0.6, s * 0.6)), 2.0, st, StrokeKind::Inside);
-            p.rect_stroke(Rect::from_center_size(c + vec2(s * 0.6, 0.0), vec2(s * 0.6, s * 0.6)), 2.0, st, StrokeKind::Inside);
-            line(c + vec2(-s * 0.2, 0.0), c + vec2(s * 0.2, 0.0));
-            line(c + vec2(s * 0.2, 0.0), c + vec2(0.0, -s * 0.22));
-            line(c + vec2(s * 0.2, 0.0), c + vec2(0.0, s * 0.22));
-        }
-        Icon::Macro => {
-            // A list of steps with the first one playing.
-            line(c + vec2(-s * 0.15, -s * 0.6), c + vec2(s * 0.85, -s * 0.6));
-            line(c + vec2(-s * 0.15, 0.0), c + vec2(s * 0.85, 0.0));
-            line(c + vec2(-s * 0.15, s * 0.6), c + vec2(s * 0.85, s * 0.6));
-            p.add(Shape::closed_line(vec![c + vec2(-s * 0.85, -s * 0.85), c + vec2(-s * 0.85, -s * 0.35), c + vec2(-s * 0.45, -s * 0.6)], PathStroke::new(1.5, col)));
-        }
-        Icon::Profile => {
-            // Two cards, one in front of the other.
-            p.rect_stroke(Rect::from_center_size(c + vec2(s * 0.2, -s * 0.2), vec2(s * 1.3, s * 1.0)), 2.0, st, StrokeKind::Inside);
-            p.rect_stroke(Rect::from_center_size(c + vec2(-s * 0.2, s * 0.2), vec2(s * 1.3, s * 1.0)), 2.0, st, StrokeKind::Inside);
-        }
-        Icon::Up => {
-            line(c + vec2(-s * 0.5, s * 0.2), c + vec2(0.0, -s * 0.3));
-            line(c + vec2(0.0, -s * 0.3), c + vec2(s * 0.5, s * 0.2));
-        }
-        Icon::Down => {
-            line(c + vec2(-s * 0.5, -s * 0.2), c + vec2(0.0, s * 0.3));
-            line(c + vec2(0.0, s * 0.3), c + vec2(s * 0.5, -s * 0.2));
-        }
-        Icon::Gear => {
-            p.circle_stroke(c, s * 0.38, st);
-            for i in 0..8 {
-                let a = i as f32 * std::f32::consts::TAU / 8.0;
-                let d = vec2(a.cos(), a.sin());
-                line(c + d * (s * 0.68), c + d * (s * 0.98));
-            }
-            p.circle_stroke(c, s * 0.7, st);
-        }
-        Icon::Close => {
-            line(c + vec2(-s * 0.5, -s * 0.5), c + vec2(s * 0.5, s * 0.5));
-            line(c + vec2(-s * 0.5, s * 0.5), c + vec2(s * 0.5, -s * 0.5));
-        }
-        Icon::Check => {
-            line(c + vec2(-s * 0.55, 0.0), c + vec2(-s * 0.15, s * 0.45));
-            line(c + vec2(-s * 0.15, s * 0.45), c + vec2(s * 0.6, -s * 0.45));
-        }
-    }
+    use crate::lucide::Icon as L;
+    let l = match ic {
+        Icon::Overview => L::Gamepad2,
+        Icon::Sticks => L::Joystick,
+        // Lucide has no trigger icon; an analogue-travel gauge is the closest in meaning.
+        Icon::Trigger => L::CircleGauge,
+        Icon::Buttons => L::GamepadDirectional,
+        Icon::Motion => L::Rotate3d,
+        Icon::Light => L::Lightbulb,
+        Icon::Emulation => L::ArrowLeftRight,
+        Icon::Remap => L::SlidersHorizontal,
+        Icon::Macro => L::ListVideo,
+        Icon::Profile => L::Layers,
+        Icon::Up => L::ChevronUp,
+        Icon::Down => L::ChevronDown,
+        Icon::Gear => L::Settings,
+        Icon::Close => L::X,
+        Icon::Check => L::Check,
+    };
+    crate::lucide::paint(p, l, c, size, col);
 }
 
 /// Square icon button; a raised fill fades in on hover.

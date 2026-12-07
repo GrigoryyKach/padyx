@@ -18,6 +18,7 @@ mod emu;
 #[allow(dead_code)]
 mod i18n;
 mod ipc;
+mod lucide;
 #[allow(dead_code)]
 mod linux_setup;
 #[allow(dead_code)]
